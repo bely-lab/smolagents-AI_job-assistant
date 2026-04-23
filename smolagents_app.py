@@ -1,4 +1,4 @@
-from smolagents import tool
+from smolagents import CodeAgent, tool, InferenceClientModel
 
 
 @tool
@@ -19,7 +19,9 @@ def analyze_cv_keywords(cv_text: str, job_keywords: str) -> str:
     matched = [kw for kw in keywords if kw in cv_lower]
     missing = [kw for kw in keywords if kw not in cv_lower]
 
-    education_found = any(word in cv_lower for word in ["education", "university", "bsc", "msc", "phd"])
+    education_found = any(
+        word in cv_lower for word in ["education", "university", "bsc", "msc", "phd"]
+    )
     projects_found = "project" in cv_lower or "projects" in cv_lower
     experience_found = "experience" in cv_lower or "internship" in cv_lower
 
@@ -39,14 +41,47 @@ def read_file(path: str) -> str:
 
 
 if __name__ == "__main__":
-    print("Script started...")
+    print("Starting Smolagents CV Analyzer...")
 
     cv_text = read_file("sample_cv.txt")
-    print("CV file loaded...")
-
     job_keywords = "Python, SQL, data cleaning, visualization, dashboard, machine learning"
 
-    result = analyze_cv_keywords(cv_text, job_keywords)
-
     print("\n=== TOOL TEST RESULT ===\n")
-    print(result)
+    tool_result = analyze_cv_keywords(cv_text, job_keywords)
+    print(tool_result)
+
+    print("\n=== AGENT RESULT ===\n")
+
+    try:
+        model = InferenceClientModel()
+
+        agent = CodeAgent(
+            tools=[analyze_cv_keywords],
+            model=model
+        )
+
+        task = f"""
+        Analyze this CV for a Junior Data Analyst role.
+
+        CV:
+        {cv_text}
+
+        Job keywords:
+        {job_keywords}
+
+        First use the analyze_cv_keywords tool.
+        Then write a short recruiter-style summary with:
+        1. strengths
+        2. missing skills
+        3. improvement suggestions
+        """
+
+        result = agent.run(task)
+        print(result)
+
+    except Exception as e:
+        print("CodeAgent could not run fully.")
+        print("Possible reason: model/token is not configured yet.")
+        print(f"Error: {e}")
+        print("\nFallback summary:")
+        print("The custom tool works correctly and the next step is enabling the model for full agent execution.")
