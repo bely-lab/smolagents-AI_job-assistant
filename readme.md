@@ -1,4 +1,4 @@
-# Smolagents AI Job Assistant
+## Smolagents AI Job Assistant
 
 A simple agentic AI project using the **Smolagents** framework.
 
@@ -16,7 +16,7 @@ The assistant analyzes a candidate CV and checks:
 
 ## Current Implementation
 
-### Task 10-1 (Single Agent + Custom Tool)
+### (Single Agent + Custom Tool)
 
 Implemented a custom CV Analyzer tool in Python.
 
