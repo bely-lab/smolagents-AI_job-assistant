@@ -2,17 +2,20 @@ from smolagents import CodeAgent, tool, InferenceClientModel
 
 
 @tool
-def analyze_cv_keywords(cv_text: str, job_keywords: str) -> str:
+def analyze_cv_file(cv_file_path: str, job_keywords: str) -> str:
     """
-    Analyze a CV against target job keywords.
+    Analyze a CV file against target job keywords.
 
     Args:
-        cv_text: Full CV text content.
+        cv_file_path: Path to the CV text file.
         job_keywords: Comma-separated required job skills.
 
     Returns:
         Summary of matched skills, missing skills, and CV quality signals.
     """
+    with open(cv_file_path, "r", encoding="utf-8") as f:
+        cv_text = f.read()
+
     cv_lower = cv_text.lower()
     keywords = [k.strip().lower() for k in job_keywords.split(",") if k.strip()]
 
@@ -25,63 +28,69 @@ def analyze_cv_keywords(cv_text: str, job_keywords: str) -> str:
     projects_found = "project" in cv_lower or "projects" in cv_lower
     experience_found = "experience" in cv_lower or "internship" in cv_lower
 
-    result = f"""
+    return f"""
 Matched skills: {matched}
 Missing skills: {missing}
 Education mentioned: {education_found}
 Projects mentioned: {projects_found}
 Experience mentioned: {experience_found}
-"""
-    return result.strip()
+""".strip()
 
 
-def read_file(path: str) -> str:
-    with open(path, "r", encoding="utf-8") as f:
-        return f.read()
+def local_summary(tool_result: str) -> str:
+    return f"""
+Strengths:
+The CV shows relevant technical skills and includes education, project work, and experience.
+
+Missing Skills:
+The analysis highlights skills that are not clearly mentioned in the CV.
+
+Improvement Suggestions:
+The candidate should add missing job keywords more explicitly, strengthen technical details, and describe projects with clearer outcomes.
+
+Tool Result:
+{tool_result}
+""".strip()
 
 
 if __name__ == "__main__":
     print("Starting Smolagents CV Analyzer...")
 
-    cv_text = read_file("sample_cv.txt")
+    cv_file_path = "sample_cv.txt"
     job_keywords = "Python, SQL, data cleaning, visualization, dashboard, machine learning"
 
     print("\n=== TOOL TEST RESULT ===\n")
-    tool_result = analyze_cv_keywords(cv_text, job_keywords)
+    tool_result = analyze_cv_file(cv_file_path, job_keywords)
     print(tool_result)
 
     print("\n=== AGENT RESULT ===\n")
 
     try:
-        model = InferenceClientModel()
+        model = InferenceClientModel(
+            model_id="Qwen/Qwen2.5-72B-Instruct"
+        )
 
         agent = CodeAgent(
-            tools=[analyze_cv_keywords],
-            model=model
+            tools=[analyze_cv_file],
+            model=model,
+            max_steps=3
         )
 
         task = f"""
-        Analyze this CV for a Junior Data Analyst role.
+Use the analyze_cv_file tool with:
+cv_file_path = "{cv_file_path}"
+job_keywords = "{job_keywords}"
 
-        CV:
-        {cv_text}
+After using the tool, write a short recruiter-style summary with:
+1. strengths
+2. missing skills
+3. improvement suggestions
+"""
 
-        Job keywords:
-        {job_keywords}
-
-        First use the analyze_cv_keywords tool.
-        Then write a short recruiter-style summary with:
-        1. strengths
-        2. missing skills
-        3. improvement suggestions
-        """
-
-        result = agent.run(task)
-        print(result)
+        agent.run(task)
 
     except Exception as e:
         print("CodeAgent could not run fully.")
-        print("Possible reason: model/token is not configured yet.")
         print(f"Error: {e}")
-        print("\nFallback summary:")
-        print("The custom tool works correctly and the next step is enabling the model for full agent execution.")
+        print("\n=== FALLBACK SUMMARY ===\n")
+        print(local_summary(tool_result))
