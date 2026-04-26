@@ -18,9 +18,9 @@ The assistant checks:
 
 The system uses:
 
-- **One Smolagents agent**
-- **One custom CV Analyzer tool**
-- **Hugging Face model API**
+- One Smolagents agent
+- One custom CV Analyzer tool
+- Hugging Face model API
 
 The agent first runs the tool, then creates a short recruiter-style summary.
 
