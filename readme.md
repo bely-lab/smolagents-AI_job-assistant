@@ -27,6 +27,7 @@ The system uses:
 - Candidate CV text  
 - Job keywords
 
+The agent first runs the tool, then creates a short recruiter-style summary.
 ## Output
 
 - Matched skills  
