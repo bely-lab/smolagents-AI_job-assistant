@@ -22,8 +22,6 @@ The system uses:
 - One custom CV Analyzer tool
 - Hugging Face model API
 
-The agent first runs the tool, then creates a short recruiter-style summary.
-
 ## Input
 
 - Candidate CV text  
